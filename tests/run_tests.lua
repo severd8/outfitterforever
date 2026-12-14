@@ -1557,100 +1557,82 @@ do
 end
 
 ----------------------------------------
-Step("with the Gamepad UI on, the controller moves into Outfitter's dialogs and menus")
+Step("with the Gamepad UI on, Outfitter's dialogs and menus leave the game's controller code alone (issue #27)")
 do
 	local fishing = O:FindOutfitByName("Fishing") or O.Settings.Outfits.Complete[1]
-	local function Top() return W.gamepadFrames[#W.gamepadFrames] end
-	local function Has(frame)
-		for _, shown in ipairs(W.gamepadFrames) do if shown == frame then return true end end
+	local errors = #W.errors
+	local function NoControllerCalls(what)
+		local new = {}
+		for i = errors + 1, #W.errors do new[#new + 1] = W.errors[i] end
+		Check(#new == 0, what .. " without calling the game's controller code"
+			.. (#new > 0 and (": " .. new[1]) or ""))
+		errors = #W.errors
 	end
-	W.gamepadFrames = {}
-
-	-- Off: nothing is handed over
-	O.OutfitMenuActions.OUTFITBAR_CHOOSEICON(O, fishing)
-	W.Tick(0.1)
-	Check(#W.gamepadFrames == 0, "with the Gamepad UI off, Outfitter leaves the controller alone")
-	env.OutfitterChooseIconDialog:Close()
-	W.Tick(0.1)
-
 	W.gamepadUI = true
+
 	local picker = env.OutfitterChooseIconDialog
 	O.OutfitMenuActions.OUTFITBAR_CHOOSEICON(O, fishing)
 	W.Tick(0.1)
-	Check(Top() == picker, "the icon picker takes the controller when it opens")
+	Check(picker:IsShown(), "the icon picker opens")
 	local special = false
 	for _, name in pairs(env.UISpecialFrames) do if name == "OutfitterChooseIconDialog" then special = true end end
 	Check(#env.UIMenus == 0 and special,
 		"Escape closes it through UISpecialFrames, not Blizzard's UIMenus (that tainted closing the character window)")
-	Check((W.gamepadRefreshes or 0) > 0, "and the controller looks at its buttons again once they're filled in")
-	Check(W.GamepadBack() == true and not picker:IsShown(), "B closes it, like Cancel")
-	Check(not Has(picker), "and gives the controller back")
+	picker:Close()
+	W.Tick(0.1)
+	NoControllerCalls("the icon picker opens and closes")
 
 	O:OpenNameOutfitDialog(nil)
 	W.Tick(0.1)
-	Check(Top() == O.NameOutfitDialog, "the new outfit dialog takes the controller")
-	W.GamepadBack()
+	Check(O.NameOutfitDialog:IsShown(), "the new outfit dialog opens")
+	O.NameOutfitDialog:Cancel()
 	W.Tick(0.1)
-	Check(not O.NameOutfitDialog:IsShown() and not Has(O.NameOutfitDialog), "B cancels it")
+	NoControllerCalls("the new outfit dialog opens and closes")
 
 	O:OpenRebuildOutfitDialog(fishing)
 	W.Tick(0.1)
-	Check(Top() == O.RebuildOutfitDialog, "the rebuild dialog takes the controller")
-	W.GamepadBack()
+	Check(O.RebuildOutfitDialog:IsShown(), "the rebuild dialog opens")
+	O.RebuildOutfitDialog:Cancel()
 	W.Tick(0.1)
-	Check(not O.RebuildOutfitDialog:IsShown() and not Has(O.RebuildOutfitDialog), "B cancels it")
+	NoControllerCalls("the rebuild dialog opens and closes")
 
 	env.OutfitterEditScriptDialog:Open(fishing)
 	W.Tick(0.1)
-	Check(Top() == env.OutfitterEditScriptDialog, "the script dialog takes the controller")
-	W.GamepadBack()
+	Check(env.OutfitterEditScriptDialog:IsShown(), "the script dialog opens")
+	env.OutfitterEditScriptDialog:Cancel()
 	W.Tick(0.1)
-	Check(not env.OutfitterEditScriptDialog:IsShown() and not Has(env.OutfitterEditScriptDialog), "B cancels it")
+	NoControllerCalls("the script dialog opens and closes")
 
-	-- The outfit bar's settings (right-click its handle): a player opened these,
-	-- closed the character window with B, and got the "blocked" popup
 	O.OutfitBar:DragBar_OnClick("RightButton")
 	W.Tick(0.1)
 	local settings = O.OutfitBar.SettingsDialog
-	Check(settings:IsShown() and Top() == settings, "the outfit bar's settings take the controller")
-	Check(#env.UIMenus == 0, "and stay out of Blizzard's UIMenus")
-	W.GamepadBack()
+	Check(settings:IsShown() and #env.UIMenus == 0, "the outfit bar's settings open, out of Blizzard's UIMenus")
+	settings:HideDialog()
 	W.Tick(0.1)
-	Check(not settings:IsShown() and not Has(settings), "B closes them")
+	NoControllerCalls("the outfit bar's settings open and close")
 
-	-- The outfit menu (the arrow by each outfit)
+	-- The outfit menu (the arrow by each outfit) and a submenu
 	O:ShowOutfitMenuAtCursor(fishing)
 	W.Tick(0.2)
 	local menu = O.outfitMenu and O.outfitMenu.menuFrame
-	Check(menu and Top() == menu, "the outfit menu takes the controller")
+	Check(menu and menu:IsShown(), "the outfit menu opens")
 	local sub
 	for _, line in ipairs(menu and menu.buttons or {}) do
 		if line.group and line:IsShown() then sub = line break end
 	end
 	Check(sub ~= nil, "(the menu has a line with a submenu)")
 	if sub then
-		-- The cursor on that line opens the submenu (OnEnter), as hovering does
-		W.gamepadCurrent = sub
 		sub:GetScript("OnEnter")(sub)
-		sub:Click()
 		W.Tick(0.1)
-		Check(sub.groupFrame and sub.groupFrame:IsShown() and Top() == sub.groupFrame,
-			"pressing a line with a submenu opens it and moves the controller into it")
-		local leave = sub:GetScript("OnLeave")
-		if leave then leave(sub) end
-		Check(sub.groupFrame:IsShown(), "it stays open when the cursor leaves that line")
-		W.GamepadBack()
-		W.Tick(0.1)
-		Check(not sub.groupFrame:IsShown() and Top() == menu, "B closes the submenu and goes back to the menu")
+		Check(sub.groupFrame and sub.groupFrame:IsShown(), "hovering a line with a submenu opens it")
 	end
-	W.GamepadBack()
+	if menu then menu:Hide() end -- Escape
 	W.Tick(0.5)
-	Check(O.outfitMenu == nil and not Has(menu), "B on the menu closes it and gives the controller back")
+	Check(O.outfitMenu == nil, "Escape closes the outfit menu")
+	NoControllerCalls("the outfit menu and its submenu open and close")
 
-	-- Issue #16: "Update to current items" asked in the game's StaticPopup. Opened by an
-	-- addon with the Gamepad UI on, the game's popup code ran as Outfitter and tainted the
-	-- controller's bindings: closing the character window was "blocked" from then on.
-	-- The question is asked in Outfitter's own window instead.
+	-- Issue #16: "Update to current items" asks in Outfitter's own window, not the
+	-- game's StaticPopup (opened by an addon, that tainted the controller's bindings)
 	local popups = #W.popups
 	local updated = 0
 	local realSetToCurrent = O.SetOutfitToCurrent
@@ -1659,48 +1641,37 @@ do
 	W.Tick(0.1)
 	local confirm = env.OutfitterForeverConfirmDialog
 	Check(#W.popups == popups, "Update to current items doesn't open the game's StaticPopup")
-	Check(confirm and confirm:IsShown() and Top() == confirm, "it asks in Outfitter's own window, which takes the controller")
+	Check(confirm and confirm:IsShown(), "it asks in Outfitter's own window")
 	Check(confirm and confirm.Text:GetText() == string.format(O.cConfirmSetCurrentMsg, fishing.Name),
 		"with the same question as before")
-	W.GamepadBack()
+	Check(confirm.AcceptButton:GetText() == O.cSetCurrent and confirm.CancelButton:IsShown(), "its buttons are Update and Cancel")
+	confirm.CancelButton:Click()
 	W.Tick(0.1)
-	Check(confirm and not confirm:IsShown() and not Has(confirm) and updated == 0, "B answers no: nothing changes, the controller is given back")
+	Check(not confirm:IsShown() and updated == 0, "Cancel answers no: nothing changes")
 	O.OutfitMenuActions.SET_CURRENT(O, fishing)
 	W.Tick(0.1)
-	Check(confirm.AcceptButton:GetText() == O.cSetCurrent and confirm.CancelButton:IsShown(), "its buttons are Update and Cancel")
 	confirm.AcceptButton:Click()
 	W.Tick(0.1)
-	Check(updated == 1 and not confirm:IsShown() and not Has(confirm), "Update updates the outfit and closes the window")
+	Check(updated == 1 and not confirm:IsShown(), "Update updates the outfit and closes the window")
 	O.OutfitMenuActions.SET_CURRENT(O, fishing)
 	W.Tick(0.1)
 	confirm:Hide() -- Escape (UISpecialFrames)
 	W.Tick(0.1)
-	Check(updated == 1 and not Has(confirm), "Escape answers no")
+	Check(updated == 1, "Escape answers no")
 	O.SetOutfitToCurrent = realSetToCurrent
+	NoControllerCalls("the question window opens and closes")
 
-	-- In combat the game turns addon calls away: nothing is asked then
+	-- In combat and after it
 	W.combat = true
-	local errors = #W.errors
 	O.OutfitMenuActions.OUTFITBAR_CHOOSEICON(O, fishing)
 	W.Tick(0.1)
-	Check(not Has(picker), "in combat a dialog doesn't try to take the controller")
 	picker:Close()
-	W.combat = false
-	-- opened before combat, closed during it: given back once combat ends
-	O.OutfitMenuActions.OUTFITBAR_CHOOSEICON(O, fishing)
-	W.Tick(0.1)
-	W.combat = true
-	picker:Close()
-	W.Tick(0.1)
-	Check(Has(picker), "closed in combat, it's given back later")
 	W.combat = false
 	W.Fire("PLAYER_REGEN_ENABLED")
 	W.Tick(0.1)
-	Check(not Has(picker), "once combat ends")
-	Check(#W.errors == errors, "and nothing the game would block was tried")
+	NoControllerCalls("a dialog opened and closed in combat, and combat ending, go")
 
 	W.gamepadUI = false
-	W.gamepadFrames = {}
 end
 
 ----------------------------------------

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.13.3
+
+- **Fixed:** with the Gamepad UI on, the game kept saying "OutfitterForever has been blocked from an action only available to the Blizzard UI", for example when closing the professions window, and Ignore didn't stop it. Outfitter no longer hands its windows and menus to the game's controller navigation, which is what caused it, so the controller no longer moves inside them. Thanks MonthOLDpickle for the logs (issue #27).
+
 ## 1.13.2
 
 - **Fixed:** with ArkInventory's `outfit("Name")` rules, items could show up on the wrong outfit's bar after switching outfits until you pressed ArkInventory's Refresh. The bags now sort themselves again once the swap is done (after combat if you're fighting).
