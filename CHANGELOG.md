@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.13.4
+
+- **Fixed:** switching between outfits that share a ring, trinket or one-hander in different slots left one of the new outfit's items in your bags about every other switch. The whole outfit now goes on every time (issue #28).
+- **Changed:** weapons now wait for the end of combat like the rest of your gear. The game blocks addons from swapping weapons in a fight, so trying only filled your error log. The pocket watch shows on the outfit until combat ends (issue #29).
+- **Fixed:** if the game refused a swap right after combat (for example the Riding outfit's trinket after being dismounted into a fight), that item stayed on. Outfitter now checks and tries those slots again (issue #30).
+- Thanks Rambomst for finding all three and sending the fixes.
+
 ## 1.13.3
 
 - **Fixed:** with the Gamepad UI on, the game kept saying "OutfitterForever has been blocked from an action only available to the Blizzard UI", for example when closing the professions window, and Ignore didn't stop it. Outfitter no longer hands its windows and menus to the game's controller navigation, which is what caused it, so the controller no longer moves inside them. Thanks MonthOLDpickle for the logs (issue #27).
