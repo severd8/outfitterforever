@@ -1290,10 +1290,6 @@ end
 function Outfitter:OnHide()
 	self:ClearSelection()
 
-	if self.QuickSlots and self.QuickSlots.Close then
-		self.QuickSlots:Close()
-	end
-
 	if self.NameOutfitDialog and self.NameOutfitDialog:IsShown() then
 		self.NameOutfitDialog:Cancel()
 	end
@@ -1766,10 +1762,6 @@ function Outfitter:InventoryChanged()
 			else
 				self:UpdateTemporaryOutfit(vNewItemsOutfit)
 			end
-		end
-
-		if self.QuickSlots and self.QuickSlots.InventoryChanged then
-			self.QuickSlots:InventoryChanged(false)
 		end
 	end
 
@@ -2644,11 +2636,6 @@ function Outfitter:ShowMinimapButton(bShowButton)
 			OutfitterMinimapButton:Hide()
 		end
 	end
-end
-
-function Outfitter:SetQuickslotFlyouts(pShowButton)
-	self.Settings.Options.QuickslotFlyouts = pShowButton
-	self:Update(false)
 end
 
 function Outfitter:SetShowHotkeyMessages(pShowHotkeyMessages)

@@ -56,7 +56,6 @@ OutfitterOptimize.lua
 OutfitterUITools.lua
 OutfitterScripting.lua
 OutfitterScriptDialog.lua
-OutfitterQuickSlots.lua
 OutfitterMinimapButton.lua
 OutfitterBar.lua
 Theme.lua

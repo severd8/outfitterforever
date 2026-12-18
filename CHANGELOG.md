@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.13.5
+
+- **Fixed:** with the Gamepad UI on, closing the character window after putting a fishing lure on your pole said "OutfitterForever has been blocked from an action". Outfitter no longer changes the game's own item slot menus in the character window, which is what caused it. Thanks Vaddum for the report (issue #31).
+
 ## 1.13.4
 
 - **Fixed:** switching between outfits that share a ring, trinket or one-hander in different slots left one of the new outfit's items in your bags about every other switch. The whole outfit now goes on every time (issue #28).

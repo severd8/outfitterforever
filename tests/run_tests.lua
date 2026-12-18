@@ -1718,6 +1718,31 @@ do
 end
 
 ----------------------------------------
+Step("the character window's item slots and flyouts stay Blizzard's own (issue #31)")
+do
+	-- With the Gamepad UI on, the game reads flyoutSettings to decide what the
+	-- controller's buttons do on a focused item slot, and its flyout hands
+	-- itself to the controller code. An addon's function there taints all of
+	-- that, and closing the character window after applying a fishing lure said
+	-- "blocked from an action" (SetPreferredGamepadInteractTarget).
+	local settings = env.PaperDollItemsFrame.flyoutSettings
+	local same = true
+	for key, value in pairs(W.blizzardFlyoutSettings) do
+		if not rawequal(settings[key], value) then same = false end
+	end
+	for key in pairs(settings) do
+		if W.blizzardFlyoutSettings[key] == nil then same = false end
+	end
+	Check(same, "Blizzard's flyout settings are left as they were")
+	local hooked
+	for _, slotName in ipairs(O.cSlotNames) do
+		local button = env["Character" .. slotName]
+		if button and (button:GetScript("PreClick") or button:GetScript("PostClick")) then hooked = slotName end
+	end
+	Check(not hooked, "no click hooks on the character window's item slots" .. (hooked and (": " .. hooked) or ""))
+end
+
+----------------------------------------
 Step("outfits can be moved up and down, and the order is kept")
 do
 	local function Names(category)

@@ -964,6 +964,9 @@ F.PaperDollItemsFrame.flyoutSettings = {
 	getItemsFunc = function(slot, items) return F.GetInventoryItemsForSlot(slot, items) end,
 	postGetItemsFunc = function(button, items, count) return count end,
 }
+-- Blizzard's own functions, to check the addon never replaces them (issue #31)
+W.blizzardFlyoutSettings = {}
+for key, value in pairs(F.PaperDollItemsFrame.flyoutSettings) do W.blizzardFlyoutSettings[key] = value end
 F.PaperDollSidebarTabs = New("Frame", "PaperDollSidebarTabs", F.CharacterFrame)
 -- With the Gamepad UI on, Forever's CharacterFrame:SetupGamepad marks the strip
 -- ignored by controller navigation (SmartNavigation_MarkFrameIgnored), which
