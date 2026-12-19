@@ -68,7 +68,7 @@ Found a bug or have an idea? Please [submit it on GitHub](https://github.com/sev
 
 ## Support the addon
 
-Outfitter Forever is free. If it has saved you some gear juggling, you can [leave a small tip on Ko-fi](https://ko-fi.com/tauntmasterforever). Thank you!
+Outfitter Forever is free. If it has saved you some gear juggling, you can [leave a small tip on Ko-fi](https://ko-fi.com/severd8). Thank you!
 
 ## All addons by me
 
